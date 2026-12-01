@@ -1,125 +1,6 @@
 "use client";
 
-import Image from "next/image";
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import Link from "next/link";
-import { BsArrowRight, BsGithub, BsLinkedin } from "react-icons/bs";
-import { useActiveSectionContext } from "@/context/active-section-context";
-import { usePresence, useSectionInView } from "@/lib/hooks";
-
-export default function Intro() {
-  const { ref } = useSectionInView("Home", 0.5);
-  const active = usePresence();
-  const { setActiveSection, setTimeOfLastClick } = useActiveSectionContext();
-
-  return (
-    <section
-      ref={ref}
-      id="home"
-      className="mb-14 max-w-4xl mx-auto px-4 sm:mb-16 scroll-mt-28"
-    >
-      <div className="flex flex-col items-center text-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mb-8"
-        >
-          <div className="relative">
-            <Image
-              src="/Corporate headshot with cinematic amber gradient.png"
-              alt="Diamond Ray Louden"
-              width={120}
-              height={120}
-              quality={95}
-              priority
-              className="h-28 w-28 rounded-full object-cover border-4 border-swiss-card shadow-lg"
-            />
-            <PresenceDot
-              active={active}
-              size="lg"
-              className="absolute bottom-1 right-1"
-            />
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.5 }}
-          className="mb-6"
-        >
-          <h1 className="swiss-heading text-4xl sm:text-5xl md:text-6xl mb-4">
-            Diamond Ray Louden
-          </h1>
-          <RoleLabel />
-          <AvailabilityLine active={active} />
-        </motion.div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-          className="glass-panel swiss-body text-lg sm:text-xl text-swiss-text-secondary max-w-2xl mb-10 leading-relaxed"
-        >
-          I turn ideas into systems that work.{" "}
-          <span className="text-swiss-text font-medium">11+ years</span> of
-          experience across retail, healthcare, and tech with strengths in{" "}
-          <span className="text-swiss-text font-medium">React</span>,{" "}
-          <span className="text-swiss-text font-medium">Next.js</span>, and{" "}
-          <span className="text-swiss-text font-medium">AI</span> (artificial
-          intelligence).
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-          className="flex items-center justify-center"
-        >
-          <Link
-            href="#contact"
-            className="group flex items-center gap-2 px-7 py-3.5 bg-swiss-text text-swiss-bg rounded-full font-medium hover:bg-swiss-accent transition-all duration-300 hover:scale-105"
-            onClick={() => {
-              setActiveSection("Contact");
-              setTimeOfLastClick(Date.now());
-            }}
-          >
-            Contact Me
-            <BsArrowRight className="group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-          className="flex items-center gap-3 mt-6"
-        >
-          <a
-            className="w-11 h-11 flex items-center justify-center rounded-full bg-swiss-card border border-[#0A66C2]/60 text-white shadow-[0_0_14px_rgba(10,102,194,0.45)] hover:bg-[#0A66C2] hover:border-[#0A66C2] hover:shadow-[0_0_26px_rgba(10,102,194,0.85)] transition-all duration-300 hover:scale-110"
-            href="https://www.linkedin.com/in/diamond-ray/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-          >
-            <BsLinkedin className="w-5 h-5" />
-          </a>
-          <a
-            className="w-11 h-11 flex items-center justify-center rounded-full bg-swiss-card border border-white/30 text-white shadow-[0_0_14px_rgba(255,255,255,0.18)] hover:bg-[#181717] hover:border-white/70 hover:shadow-[0_0_26px_rgba(255,255,255,0.45)] transition-all duration-300 hover:scale-110"
-            href="https://github.com/rayadamas"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-          >
-            <BsGithub className="w-5 h-5" />
-          </a>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
 
 const chicagoTime = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Chicago",
@@ -131,7 +12,7 @@ const chicagoTime = new Intl.DateTimeFormat("en-US", {
 
 const IDLE_LABEL_INTERVAL_MS = 2500;
 
-function PresenceDot({
+export function PresenceDot({
   active,
   size,
   className = "relative",
@@ -164,7 +45,7 @@ function PresenceDot({
   );
 }
 
-function AvailabilityLine({ active }: { active: boolean }) {
+export function AvailabilityLine({ active }: { active: boolean }) {
   const [time, setTime] = useState<string | null>(null);
   const [showIdle, setShowIdle] = useState(false);
 
@@ -225,7 +106,7 @@ function AvailabilityLine({ active }: { active: boolean }) {
   );
 }
 
-function RoleLabel() {
+export function RoleLabel() {
   return (
     <div className="flex items-center justify-center gap-3">
       <span className="h-px w-8 bg-swiss-accent" />

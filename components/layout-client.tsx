@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import AmbientSound from "@/components/ambient-sound";
@@ -18,8 +17,6 @@ export default function LayoutClient({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-
   return (
     <>
       <GradientBackground />
@@ -27,7 +24,7 @@ export default function LayoutClient({
       <ActiveSectionContextProvider>
         <Header />
         {children}
-        {pathname === "/immersive" ? null : <Footer />}
+        <Footer />
         <AmbientSound />
         <Toaster
           position="bottom-right"

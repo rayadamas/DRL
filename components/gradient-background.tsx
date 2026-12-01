@@ -4,10 +4,9 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { usePrefersReducedMotion, useScrollNight } from "@/lib/hooks";
-import { immersiveSignal } from "@/lib/immersive-signal";
+import { sceneSignal } from "@/lib/scene-signal";
 
 const SPHERE_RADIUS = 2.5;
-const IMMERSIVE_GLOBE_SCALE = 1.5;
 const CAMERA_Z = 5;
 
 type NightRef = React.MutableRefObject<number>;
@@ -39,6 +38,7 @@ const duneVertexShader = `
 const duneFragmentShader = `
   uniform float uTime;
   uniform float uNight;
+  uniform float uDunes;
   uniform vec2 uResolution;
   uniform vec3 uDuskBg;
   uniform vec3 uNightBg;
@@ -68,7 +68,7 @@ const duneFragmentShader = `
 
     float glow = exp(-pow((s.y - 0.4) * 3.0, 2.0));
     vec3 glowCol = mix(uDusk[0] * 0.55, uNightCol[0] * 0.5, uNight);
-    vec3 color = bg + glowCol * glow * mix(0.32, 0.1, uNight);
+    vec3 color = bg + glowCol * glow * mix(0.32, 0.1, uNight) * uDunes;
 
     for (int i = 0; i < 4; i++) {
       float fi = float(i);
@@ -88,7 +88,7 @@ const duneFragmentShader = `
         + noise(s * 6.0 + t * 0.08) * 2.0);
       body += duneCol * pow(0.5 + 0.5 * wind, 6.0) * 0.12 * lit;
 
-      color = mix(color, body, below * 0.32);
+      color = mix(color, body, below * 0.32 * uDunes);
     }
 
     // Keep the centered content column readable over the warmest areas.
@@ -224,9 +224,9 @@ function StarGlobe({
     material.uniforms.uNight.value = night.current;
     material.uniforms.uPixelRatio.value = state.viewport.dpr;
     material.uniforms.uTwinkle.value = reducedMotion ? 0 : 1;
-    material.uniforms.uBaseSize.value = 2.8 * (1 + immersiveSignal.warp * 0.4);
+    material.uniforms.uBaseSize.value = 2.8 * (1 + sceneSignal.warp * 0.4);
 
-    const targetScale = immersiveSignal.active ? IMMERSIVE_GLOBE_SCALE : 1;
+    const targetScale = sceneSignal.globeScale;
     points.scale.setScalar(
       points.scale.x + (targetScale - points.scale.x) * 0.04,
     );
@@ -287,6 +287,7 @@ function DuneSky({
     () => ({
       uTime: { value: 0 },
       uNight: { value: 0 },
+      uDunes: { value: 1 },
       uResolution: { value: new THREE.Vector2(1, 1) },
       uDuskBg: { value: palette.duskBg.clone() },
       uNightBg: { value: palette.nightBg.clone() },
@@ -304,6 +305,8 @@ function DuneSky({
       ? 0
       : state.clock.elapsedTime;
     material.uniforms.uNight.value = night.current;
+    material.uniforms.uDunes.value +=
+      (sceneSignal.dunes - material.uniforms.uDunes.value) * 0.03;
     material.uniforms.uResolution.value.set(
       state.size.width * state.viewport.dpr,
       state.size.height * state.viewport.dpr,
@@ -440,13 +443,12 @@ function SpiceDust({
     if (!points) return;
     const u = (points.material as THREE.ShaderMaterial).uniforms;
 
-    const targetOpacity = immersiveSignal.active ? 1 : 0;
-    u.uOpacity.value += (targetOpacity - u.uOpacity.value) * 0.03;
+    u.uOpacity.value += (sceneSignal.dust - u.uOpacity.value) * 0.03;
     points.visible = u.uOpacity.value > 0.005;
     if (!points.visible) return;
 
     u.uTime.value = reducedMotion ? 0 : state.clock.elapsedTime;
-    u.uWarp.value = immersiveSignal.warp;
+    u.uWarp.value = sceneSignal.warp;
     u.uPixelRatio.value = state.viewport.dpr;
     u.uResolution.value.set(
       state.size.width * state.viewport.dpr,
@@ -494,10 +496,10 @@ function SpiceDust({
   );
 }
 
-/** Pushes the camera through the globe as /immersive scrolls between sections. */
+/** Pushes the camera into the globe while a chapter transition is under way. */
 function CameraRig() {
   useFrame((state) => {
-    const targetZ = CAMERA_Z - immersiveSignal.warp * 1.8;
+    const targetZ = CAMERA_Z - sceneSignal.warp * 1.8;
     state.camera.position.z += (targetZ - state.camera.position.z) * 0.12;
   });
   return null;

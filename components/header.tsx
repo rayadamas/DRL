@@ -13,7 +13,7 @@ export default function Header() {
   const pathname = usePathname();
   // Hash-only links resolve against the current route, so on any page other
   // than the home page they have to be prefixed to point back home.
-  const isHome = pathname === "/" || pathname === "/immersive";
+  const isHome = pathname === "/";
 
   return (
     <header className="z-[999] fixed top-0 left-0 right-0 flex justify-center pt-4 sm:pt-6 px-2">
@@ -40,9 +40,7 @@ export default function Header() {
                   }
                 )}
                 href={isHome ? link.hash : `/${link.hash}`}
-                onClick={(e) => {
-                  // The immersive stage performs the jump itself.
-                  if (pathname === "/immersive") e.preventDefault();
+                onClick={() => {
                   setActiveSection(link.name);
                   setTimeOfLastClick(Date.now());
                 }}
