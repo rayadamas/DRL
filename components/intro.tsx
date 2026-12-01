@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useInView } from "react-intersection-observer";
 
 const chicagoTime = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Chicago",
@@ -48,16 +49,18 @@ export function PresenceDot({
 export function AvailabilityLine({ active }: { active: boolean }) {
   const [time, setTime] = useState<string | null>(null);
   const [showIdle, setShowIdle] = useState(false);
+  const { ref, inView } = useInView({ rootMargin: "20% 0px", triggerOnce: false });
 
   useEffect(() => {
+    if (!inView) return;
     const tick = () => setTime(chicagoTime.format(new Date()));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [inView]);
 
   useEffect(() => {
-    if (active) {
+    if (!inView || active) {
       setShowIdle(false);
       return;
     }
@@ -66,13 +69,16 @@ export function AvailabilityLine({ active }: { active: boolean }) {
       IDLE_LABEL_INTERVAL_MS,
     );
     return () => clearInterval(id);
-  }, [active]);
+  }, [active, inView]);
 
   const labelClass =
     "[grid-area:1/1] transition-all duration-500 motion-reduce:translate-y-0";
 
   return (
-    <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-xs sm:text-sm uppercase tracking-[0.12em] text-swiss-text-secondary">
+    <p
+      ref={ref}
+      className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-xs sm:text-sm uppercase tracking-[0.12em] text-swiss-text-secondary"
+    >
       <span className="flex items-center gap-3.5">
         <PresenceDot active={active} size="sm" />
         <span className="grid justify-items-start">

@@ -514,6 +514,24 @@ function supportsWebGL() {
   }
 }
 
+/** Prefer the cheaper scene when the device or the visitor asks for less work. */
+function preferLiteScene(reducedMotion: boolean) {
+  if (reducedMotion) return true;
+  if (window.matchMedia("(max-width: 768px), (pointer: coarse)").matches) {
+    return true;
+  }
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  if (nav.connection?.saveData) return true;
+  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 4) return true;
+  if (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4) {
+    return true;
+  }
+  return false;
+}
+
 export default function GradientBackground() {
   const mouse = useRef({ x: 0, y: 0 });
   const night = useScrollNight();
@@ -526,11 +544,11 @@ export default function GradientBackground() {
   useEffect(() => {
     setWebgl(supportsWebGL());
     const mq = window.matchMedia("(max-width: 768px), (pointer: coarse)");
-    const update = () => setIsLite(mq.matches);
+    const update = () => setIsLite(preferLiteScene(reducedMotion));
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
-  }, []);
+  }, [reducedMotion]);
 
   useEffect(() => {
     const handleVisibility = () => setVisible(!document.hidden);
@@ -540,13 +558,14 @@ export default function GradientBackground() {
   }, []);
 
   useEffect(() => {
+    if (isLite) return;
     const handleMouseMove = (e: MouseEvent) => {
       mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
+  }, [isLite]);
 
   return (
     <div className="fixed inset-0 -z-20" aria-hidden>
@@ -555,27 +574,32 @@ export default function GradientBackground() {
         <Canvas
           key={isLite ? "lite" : "full"}
           camera={{ position: [0, 0, CAMERA_Z], fov: 50 }}
-          dpr={isLite ? [1, 1.25] : [1, 1.75]}
+          dpr={isLite ? [1, 1] : [1, 1.5]}
           frameloop={visible ? "always" : "never"}
-          gl={{ antialias: !isLite, alpha: false }}
+          gl={{
+            antialias: !isLite,
+            alpha: false,
+            stencil: false,
+            powerPreference: isLite ? "low-power" : "high-performance",
+          }}
           onCreated={() => setReady(true)}
           className={`transition-opacity duration-700 ${
             ready ? "opacity-100" : "opacity-0"
           }`}
           style={{ position: "absolute", inset: 0 }}
         >
-          <DuneSky night={night} reducedMotion={reducedMotion} />
+          <DuneSky night={night} reducedMotion={reducedMotion || isLite} />
           <StarGlobe
             mouse={mouse}
             night={night}
-            starCount={isLite ? 1200 : 5000}
+            starCount={isLite ? 700 : 2800}
             drift={isLite}
-            reducedMotion={reducedMotion}
+            reducedMotion={reducedMotion || isLite}
           />
           <SpiceDust
             mouse={mouse}
-            count={isLite ? 400 : 1500}
-            reducedMotion={reducedMotion}
+            count={isLite ? 220 : 800}
+            reducedMotion={reducedMotion || isLite}
           />
           <CameraRig />
         </Canvas>

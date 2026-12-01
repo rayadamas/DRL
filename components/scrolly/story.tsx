@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import clsx from "clsx";
 import { BsArrowRight, BsGithub, BsLinkedin } from "react-icons/bs";
-import { HiArrowUpRight, HiChevronDown, HiGlobeAlt } from "react-icons/hi2";
+import { HiArrowUpRight, HiGlobeAlt } from "react-icons/hi2";
 import Contact from "@/components/contact";
 import { AvailabilityLine, PresenceDot, RoleLabel } from "@/components/intro";
 import LogoBadges from "@/components/logo-badges";
@@ -41,42 +41,24 @@ import {
 } from "./backdrops";
 import { Chapter, type Step } from "./chapter";
 import type { Scene } from "./scene";
+import {
+  EASE,
+  HEADSHOT,
+  ScrollCue,
+  Swap,
+  eyebrow,
+  pad,
+  strong,
+  useLiveMotion,
+} from "./ui";
 
 type ChapterComponent = { reduced: boolean };
-
-const HEADSHOT = "/Corporate headshot with cinematic amber gradient.png";
-const EASE = [0.16, 1, 0.3, 1] as const;
-
-const strong = (text: React.ReactNode) => (
-  <span className="font-medium text-swiss-text">{text}</span>
-);
 
 /** Drops spelled-out acronyms, e.g. "Enterprise IT (Information Technology)" to "Enterprise IT". */
 const short = (label: string) => label.replace(/\s*\([^)]*\)/g, "");
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-const eyebrow = "font-mono text-[11px] uppercase tracking-[0.25em]";
-
 const chip =
   "rounded-full border border-swiss-border px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wide";
-
-/** Swaps its content in place, for pinned cards that change with each step. */
-function Swap({ id, children }: { id: React.Key; children: React.ReactNode }) {
-  return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={id}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -10 }}
-        transition={{ duration: 0.22 }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
-  );
-}
 
 /* Home */
 
@@ -92,21 +74,27 @@ function Beacon({
   reduced: boolean;
   children: React.ReactNode;
 }) {
+  const { ref, live } = useLiveMotion(reduced);
   const glow = (alpha: number, blur: number) =>
     `0 0 ${blur}px rgb(${rgb} / ${alpha})`;
   return (
     <motion.div
+      ref={ref}
       className="rounded-full"
       style={{ boxShadow: glow(0.7, 20) }}
       animate={
-        reduced
-          ? undefined
-          : {
+        live
+          ? {
               y: [0, -6, 0],
               boxShadow: [glow(0.45, 12), glow(1, 34), glow(0.45, 12)],
             }
+          : { y: 0, boxShadow: glow(0.55, 16) }
       }
-      transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", delay }}
+      transition={
+        live
+          ? { duration: 2.4, repeat: Infinity, ease: "easeInOut", delay }
+          : { duration: 0.2 }
+      }
     >
       {children}
     </motion.div>
@@ -149,17 +137,7 @@ function HomeChapter({ reduced }: ChapterComponent) {
           </h1>
           <RoleLabel />
           <AvailabilityLine active={present} />
-          {!reduced ? (
-            <motion.p
-              aria-hidden
-              animate={{ y: [0, 8, 0] }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              className={`${eyebrow} mt-16 flex flex-col items-center gap-2 text-swiss-text-secondary`}
-            >
-              Scroll
-              <HiChevronDown className="h-4 w-4" />
-            </motion.p>
-          ) : null}
+          {!reduced ? <ScrollCue /> : null}
         </div>
       ),
     },
@@ -966,18 +944,24 @@ const ENGAGE_STEPS: Step[] = [
 
 function ArgumentCta() {
   const reduced = useReducedMotion();
+  const { ref, live } = useLiveMotion(!!reduced);
   const glow = (alpha: number, blur: number) =>
     `0 0 ${blur}px rgb(255 138 61 / ${alpha}), inset 0 0 0 1px rgb(255 138 61 / 0.45)`;
   return (
     <motion.div
+      ref={ref}
       className="glass-panel relative mx-auto max-w-xl overflow-hidden !border-transparent !px-6 !py-8 text-center sm:!px-10 sm:!py-10"
       style={{ boxShadow: glow(0.25, 24) }}
       animate={
-        reduced
-          ? undefined
-          : { boxShadow: [glow(0.15, 18), glow(0.4, 44), glow(0.15, 18)] }
+        live
+          ? { boxShadow: [glow(0.15, 18), glow(0.4, 44), glow(0.15, 18)] }
+          : { boxShadow: glow(0.22, 20) }
       }
-      transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+      transition={
+        live
+          ? { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
+          : { duration: 0.2 }
+      }
     >
       <div
         aria-hidden
@@ -997,7 +981,7 @@ function ArgumentCta() {
         href="/not-technical"
         className="group relative mt-7 inline-flex items-center gap-2 overflow-hidden rounded-full bg-swiss-accent px-7 py-3.5 font-semibold text-black transition-all duration-300 hover:scale-105 hover:bg-swiss-accent-hover"
       >
-        {!reduced && (
+        {live && (
           <motion.span
             aria-hidden
             className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/45 to-transparent"
