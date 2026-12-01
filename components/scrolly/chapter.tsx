@@ -22,8 +22,8 @@ export type Step = {
 
 type ChapterProps = {
   id: string;
-  /** Header link to highlight while this chapter is on screen. */
-  nav: SectionName;
+  /** Header link to highlight while this chapter is on screen, if any. */
+  nav?: SectionName;
   index?: number;
   title?: string;
   scene: Partial<Scene>;
@@ -78,7 +78,9 @@ export function Chapter({
   }, [inView, scene, stepScene, reduced]);
 
   useEffect(() => {
-    if (inView && Date.now() - timeOfLastClick > 1000) setActiveSection(nav);
+    if (nav && inView && Date.now() - timeOfLastClick > 1000) {
+      setActiveSection(nav);
+    }
   }, [inView, nav, setActiveSection, timeOfLastClick]);
 
   return (
