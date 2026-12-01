@@ -4,8 +4,11 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { usePrefersReducedMotion, useScrollNight } from "@/lib/hooks";
+import { immersiveSignal } from "@/lib/immersive-signal";
 
 const SPHERE_RADIUS = 2.5;
+const IMMERSIVE_GLOBE_SCALE = 1.5;
+const CAMERA_Z = 5;
 
 type NightRef = React.MutableRefObject<number>;
 
@@ -124,8 +127,9 @@ const starVertexShader = `
     vAlpha = flicker * mix(0.5, 1.0, uNight) * mix(1.0, 0.45, farSide);
     vTint = aTint;
 
+    // Depth is floored so stars the camera flies past do not balloon.
     gl_PointSize = uBaseSize * aSize * uPixelRatio
-      * (1.0 + 0.3 * (flicker - 1.0)) * (5.0 / depth);
+      * (1.0 + 0.3 * (flicker - 1.0)) * (5.0 / max(depth, 1.2));
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -220,6 +224,12 @@ function StarGlobe({
     material.uniforms.uNight.value = night.current;
     material.uniforms.uPixelRatio.value = state.viewport.dpr;
     material.uniforms.uTwinkle.value = reducedMotion ? 0 : 1;
+    material.uniforms.uBaseSize.value = 2.8 * (1 + immersiveSignal.warp * 0.4);
+
+    const targetScale = immersiveSignal.active ? IMMERSIVE_GLOBE_SCALE : 1;
+    points.scale.setScalar(
+      points.scale.x + (targetScale - points.scale.x) * 0.04,
+    );
 
     if (drift) {
       const t = state.clock.elapsedTime * 0.15;
@@ -313,6 +323,186 @@ function DuneSky({
   );
 }
 
+const SPICE_TINTS = ["#F2C894", "#E0A15E", "#C8693A"].map(
+  (hex) => new THREE.Color(hex),
+);
+const SPICE_BOX = { x: 7, y: 4.5, zNear: 3.5, zFar: -3 };
+
+const spiceVertexShader = `
+  attribute float aSize;
+  attribute float aPhase;
+  attribute float aSpeed;
+  attribute float aBright;
+  attribute vec3 aTint;
+
+  uniform float uTime;
+  uniform float uWarp;
+  uniform float uPixelRatio;
+  uniform float uOpacity;
+
+  varying float vAlpha;
+  varying vec3 vTint;
+
+  void main() {
+    vec3 p = position;
+    float t = uTime;
+
+    // Wind carries the dust sideways and slowly upward, wrapping at the box edges.
+    p.x = mod(p.x + t * 0.12 * aSpeed + ${SPICE_BOX.x.toFixed(1)}, ${(SPICE_BOX.x * 2).toFixed(1)}) - ${SPICE_BOX.x.toFixed(1)};
+    p.y = mod(p.y + t * 0.035 * aSpeed + ${SPICE_BOX.y.toFixed(1)}, ${(SPICE_BOX.y * 2).toFixed(1)}) - ${SPICE_BOX.y.toFixed(1)};
+    p.x += sin(p.y * 0.8 + t * 0.3 + aPhase) * 0.25;
+    p.y += sin(t * 0.2 + aPhase) * 0.15;
+
+    vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+    float depth = max(-mvPosition.z, 0.8);
+
+    float shimmer = 0.75 + 0.25 * sin(t * 1.3 * aSpeed + aPhase * 5.0);
+    vAlpha = (0.18 + 0.32 * aBright) * shimmer * uOpacity;
+    vTint = aTint;
+
+    gl_PointSize = 9.0 * aSize * uPixelRatio * (4.0 / depth) * (1.0 + uWarp * 0.6);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const spiceFragmentShader = `
+  uniform vec2 uResolution;
+
+  varying float vAlpha;
+  varying vec3 vTint;
+
+  void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    float soft = exp(-d * d * 4.0);
+
+    // Thin the dust behind the centered content column.
+    vec2 s = gl_FragCoord.xy / uResolution;
+    float column = exp(-pow((s.x - 0.5) * 2.4, 2.0));
+
+    float alpha = soft * vAlpha * (1.0 - 0.6 * column);
+    if (alpha < 0.005) discard;
+    gl_FragColor = vec4(vTint * soft, alpha);
+  }
+`;
+
+function SpiceDust({
+  mouse,
+  count,
+  reducedMotion,
+}: {
+  mouse: React.RefObject<{ x: number; y: number }>;
+  count: number;
+  reducedMotion: boolean;
+}) {
+  const pointsRef = useRef<THREE.Points>(null);
+
+  const attributes = useMemo(() => {
+    const position = new Float32Array(count * 3);
+    const size = new Float32Array(count);
+    const phase = new Float32Array(count);
+    const speed = new Float32Array(count);
+    const bright = new Float32Array(count);
+    const tint = new Float32Array(count * 3);
+
+    for (let i = 0; i < count; i++) {
+      position[i * 3] = (Math.random() * 2 - 1) * SPICE_BOX.x;
+      position[i * 3 + 1] = (Math.random() * 2 - 1) * SPICE_BOX.y;
+      position[i * 3 + 2] =
+        SPICE_BOX.zFar + Math.random() * (SPICE_BOX.zNear - SPICE_BOX.zFar);
+
+      size[i] = 0.6 + Math.pow(Math.random(), 3) * 2.2;
+      phase[i] = Math.random() * Math.PI * 2;
+      speed[i] = 0.5 + Math.random();
+      bright[i] = Math.random();
+
+      const color = SPICE_TINTS[Math.floor(Math.random() * SPICE_TINTS.length)];
+      tint[i * 3] = color.r;
+      tint[i * 3 + 1] = color.g;
+      tint[i * 3 + 2] = color.b;
+    }
+
+    return { position, size, phase, speed, bright, tint };
+  }, [count]);
+
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uWarp: { value: 0 },
+      uPixelRatio: { value: 1 },
+      uOpacity: { value: 0 },
+      uResolution: { value: new THREE.Vector2(1, 1) },
+    }),
+    [],
+  );
+
+  useFrame((state) => {
+    const points = pointsRef.current;
+    if (!points) return;
+    const u = (points.material as THREE.ShaderMaterial).uniforms;
+
+    const targetOpacity = immersiveSignal.active ? 1 : 0;
+    u.uOpacity.value += (targetOpacity - u.uOpacity.value) * 0.03;
+    points.visible = u.uOpacity.value > 0.005;
+    if (!points.visible) return;
+
+    u.uTime.value = reducedMotion ? 0 : state.clock.elapsedTime;
+    u.uWarp.value = immersiveSignal.warp;
+    u.uPixelRatio.value = state.viewport.dpr;
+    u.uResolution.value.set(
+      state.size.width * state.viewport.dpr,
+      state.size.height * state.viewport.dpr,
+    );
+
+    // Parallax opposite to the globe tilt for depth.
+    if (mouse.current) {
+      points.position.x += (-mouse.current.x * 0.35 - points.position.x) * 0.03;
+      points.position.y += (-mouse.current.y * 0.25 - points.position.y) * 0.03;
+    }
+  });
+
+  return (
+    <points ref={pointsRef} visible={false}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          args={[attributes.position, 3]}
+        />
+        <bufferAttribute attach="attributes-aSize" args={[attributes.size, 1]} />
+        <bufferAttribute
+          attach="attributes-aPhase"
+          args={[attributes.phase, 1]}
+        />
+        <bufferAttribute
+          attach="attributes-aSpeed"
+          args={[attributes.speed, 1]}
+        />
+        <bufferAttribute
+          attach="attributes-aBright"
+          args={[attributes.bright, 1]}
+        />
+        <bufferAttribute attach="attributes-aTint" args={[attributes.tint, 3]} />
+      </bufferGeometry>
+      <shaderMaterial
+        vertexShader={spiceVertexShader}
+        fragmentShader={spiceFragmentShader}
+        uniforms={uniforms}
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  );
+}
+
+/** Pushes the camera through the globe as /immersive scrolls between sections. */
+function CameraRig() {
+  useFrame((state) => {
+    const targetZ = CAMERA_Z - immersiveSignal.warp * 1.8;
+    state.camera.position.z += (targetZ - state.camera.position.z) * 0.12;
+  });
+  return null;
+}
+
 function supportsWebGL() {
   try {
     const canvas = document.createElement("canvas");
@@ -362,7 +552,7 @@ export default function GradientBackground() {
       {webgl ? (
         <Canvas
           key={isLite ? "lite" : "full"}
-          camera={{ position: [0, 0, 5], fov: 50 }}
+          camera={{ position: [0, 0, CAMERA_Z], fov: 50 }}
           dpr={isLite ? [1, 1.25] : [1, 1.75]}
           frameloop={visible ? "always" : "never"}
           gl={{ antialias: !isLite, alpha: false }}
@@ -380,6 +570,12 @@ export default function GradientBackground() {
             drift={isLite}
             reducedMotion={reducedMotion}
           />
+          <SpiceDust
+            mouse={mouse}
+            count={isLite ? 400 : 1500}
+            reducedMotion={reducedMotion}
+          />
+          <CameraRig />
         </Canvas>
       ) : null}
     </div>
