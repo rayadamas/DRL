@@ -939,10 +939,45 @@ const ENGAGE_STEPS: Step[] = [
     ),
   })),
   { width: "full" as const, body: <RaciChart /> },
-  { bare: true, body: <ArgumentCta /> },
+  {
+    bare: true,
+    body: (
+      <PageCta
+        eyebrow="The short read"
+        title="Not A Technical Problem"
+        body="Most of what stalls inside these rows is not a technical problem. It is a decision nobody was assigned to make."
+        href="/not-technical"
+        label="Read the argument"
+      />
+    ),
+  },
+  {
+    bare: true,
+    body: (
+      <PageCta
+        eyebrow="The service"
+        title="Trust Is A Record"
+        body="Recruiters and buyers read your LinkedIn long before they reach out. Here's how to make it start the conversation."
+        href="/trust"
+        label="See how it works"
+      />
+    ),
+  },
 ];
 
-function ArgumentCta() {
+function PageCta({
+  eyebrow: kicker,
+  title,
+  body,
+  href,
+  label,
+}: {
+  eyebrow: string;
+  title: string;
+  body: string;
+  href: string;
+  label: string;
+}) {
   const reduced = useReducedMotion();
   const { ref, live } = useLiveMotion(!!reduced);
   const glow = (alpha: number, blur: number) =>
@@ -968,17 +1003,16 @@ function ArgumentCta() {
         className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[rgb(255_138_61)] to-transparent"
       />
       <p className={`${eyebrow} mb-3 text-swiss-accent`}>
-        The short read
+        {kicker}
       </p>
       <h3 className="swiss-heading text-3xl text-swiss-text sm:text-4xl">
-        Not A Technical Problem
+        {title}
       </h3>
       <p className="swiss-body mx-auto mt-4 max-w-md leading-relaxed text-swiss-text-secondary">
-        Most of what stalls inside these rows is not a technical problem. It is
-        a decision nobody was assigned to make.
+        {body}
       </p>
       <Link
-        href="/not-technical"
+        href={href}
         className="group relative mt-7 inline-flex items-center gap-2 overflow-hidden rounded-full bg-swiss-accent px-7 py-3.5 font-semibold text-black transition-all duration-300 hover:scale-105 hover:bg-swiss-accent-hover"
       >
         {live && (
@@ -989,7 +1023,7 @@ function ArgumentCta() {
             transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 2.4, ease: "easeInOut" }}
           />
         )}
-        <span className="relative">Read the argument</span>
+        <span className="relative">{label}</span>
         <BsArrowRight className="relative transition-transform group-hover:translate-x-1" />
       </Link>
     </motion.div>
