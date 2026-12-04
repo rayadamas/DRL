@@ -134,7 +134,10 @@ export function Chapter({
               className={clsx(
                 "w-full",
                 step.bare
-                  ? "max-w-3xl text-center"
+                  ? clsx(
+                      "text-center",
+                      step.width ? CARD_WIDTH[step.width] : "max-w-3xl",
+                    )
                   : clsx(
                       "glass-panel swiss-body leading-relaxed text-swiss-text-secondary",
                       step.width ? CARD_WIDTH[step.width] : "max-w-xl text-center",
