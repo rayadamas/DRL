@@ -10,8 +10,15 @@ import { HiArrowUpRight, HiGlobeAlt } from "react-icons/hi2";
 import Contact from "@/components/contact";
 import { AvailabilityLine, PresenceDot, RoleLabel } from "@/components/intro";
 import LogoBadges from "@/components/logo-badges";
+import { MixPlayerProvider } from "@/components/mix-player";
 import ProjectPanel from "@/components/project-panel";
 import { acronymTooltip } from "@/lib/acronyms";
+import {
+  claimAudio,
+  getAudioOwner,
+  releaseAudio,
+  subscribeAudio,
+} from "@/lib/audio-focus";
 import {
   experiencesData,
   projectsData,
@@ -41,6 +48,7 @@ import {
   type ProjectFilter,
 } from "./backdrops";
 import { Chapter, type Step } from "./chapter";
+import { MixesChapter } from "./mixes";
 import type { Scene } from "./scene";
 import {
   EASE,
@@ -214,19 +222,45 @@ const REEL_SCENE: Partial<Scene> = { dust: 0.3, globeScale: 0.9, dunes: 0.4 };
 /** Scroll distance the reel stays pinned for: the caption shows during the first step only. */
 const REEL_HOLD: Step[] = [{ body: null }, { body: null }, { body: null }];
 
+/** The plain-controls reel for reduced motion, yielding to a mix like the pinned one does. */
+function ReducedReel() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const sync = () => {
+    const video = ref.current;
+    if (video && !video.paused && !video.muted) claimAudio("reel");
+    else releaseAudio("reel");
+  };
+  useEffect(() => {
+    const unsubscribe = subscribeAudio(() => {
+      if (getAudioOwner() === "mix") ref.current?.pause();
+    });
+    return () => {
+      unsubscribe();
+      releaseAudio("reel");
+    };
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src="/visionreel_drl.mp4"
+      controls
+      playsInline
+      preload="metadata"
+      aria-label="Diamond Ray Louden vision reel"
+      onPlay={sync}
+      onPause={sync}
+      onVolumeChange={sync}
+      className="mb-4 aspect-video w-full rounded-lg"
+    />
+  );
+}
+
 const REEL_REDUCED: Step[] = [
   {
     width: "wide",
     body: (
       <>
-        <video
-          src="/visionreel_drl.mp4"
-          controls
-          playsInline
-          preload="metadata"
-          aria-label="Diamond Ray Louden vision reel"
-          className="mb-4 aspect-video w-full rounded-lg"
-        />
+        <ReducedReel />
         <p className="text-center text-sm">
           (Showreel v2. Designed and edited by me.)
         </p>
@@ -271,7 +305,7 @@ const ABOUT_KEYWORDS = [
   "Close to the problem",
   "Applied AI",
   "Across rooms",
-  "In the margins",
+  "Behind the decks",
 ];
 
 const ABOUT_STEPS: Step[] = [
@@ -321,7 +355,14 @@ const ABOUT_STEPS: Step[] = [
         >
           DJ
         </a>
-        . That thread stays in the margins on purpose.
+        . Three of my{" "}
+        <a
+          href="#mixes"
+          className="text-swiss-accent underline transition-colors hover:text-swiss-text"
+        >
+          mixes
+        </a>{" "}
+        are right below.
       </p>
     ),
   },
@@ -441,7 +482,7 @@ function ProofChapter({ reduced }: ChapterComponent) {
     <Chapter
       id="portfolio"
       nav="Proof"
-      index={2}
+      index={3}
       title="Proof"
       scene={PROOF_SCENE}
       steps={PROOF_STEPS}
@@ -627,7 +668,7 @@ function ProjectsChapter({ reduced }: ChapterComponent) {
     <Chapter
       id="projects"
       nav="Projects"
-      index={3}
+      index={4}
       title="Projects"
       scene={PROJECTS_SCENE}
       steps={steps}
@@ -735,7 +776,7 @@ function SkillsChapter({ reduced }: ChapterComponent) {
     <Chapter
       id="skills"
       nav="Skills"
-      index={4}
+      index={5}
       title="Skills"
       scene={SKILLS_SCENE}
       steps={SKILL_STEPS}
@@ -975,7 +1016,7 @@ function EngageChapter({ reduced }: ChapterComponent) {
     <Chapter
       id="engage"
       nav="Engage"
-      index={5}
+      index={6}
       title="How I engage"
       scene={ENGAGE_SCENE}
       steps={ENGAGE_STEPS}
@@ -1206,7 +1247,7 @@ function ExperienceChapter({ reduced }: ChapterComponent) {
     <Chapter
       id="experience"
       nav="Experience"
-      index={6}
+      index={7}
       title="Experience & Education"
       scene={EXPERIENCE_SCENE}
       steps={EXPERIENCE_STEPS}
@@ -1244,16 +1285,17 @@ function ContactChapter({ reduced }: ChapterComponent) {
 
 export default function Story({ reduced }: { reduced: boolean }) {
   return (
-    <>
+    <MixPlayerProvider>
       <HomeChapter reduced={reduced} />
       <ReelChapter reduced={reduced} />
       <AboutChapter reduced={reduced} />
+      <MixesChapter reduced={reduced} />
       <ProofChapter reduced={reduced} />
       <ProjectsChapter reduced={reduced} />
       <SkillsChapter reduced={reduced} />
       <EngageChapter reduced={reduced} />
       <ExperienceChapter reduced={reduced} />
       <ContactChapter reduced={reduced} />
-    </>
+    </MixPlayerProvider>
   );
 }
