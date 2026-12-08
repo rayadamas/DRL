@@ -6,31 +6,31 @@ import { Analytics } from "@vercel/analytics/next";
 import LayoutClient from "@/components/layout-client";
 
 const SITE_URL = "https://drl.bio";
+const SITE_TITLE = "Diamond Ray Louden | Sales Engineering & Applied AI";
+const SITE_DESCRIPTION =
+  "Between the people who build the systems and the leaders who answer for them. Sales engineering, identity and access, and applied AI, from Chicago.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Diamond Ray Louden | Personal Portfolio",
+    default: SITE_TITLE,
     template: "%s | Diamond Ray Louden",
   },
-  description:
-    "Personal portfolio of Diamond Ray Louden - applied AI, React, Next.js, and systems that ship. Chicago-based multidisciplinary builder.",
+  description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     url: SITE_URL,
-    title: "Diamond Ray Louden | Personal Portfolio",
-    description:
-      "Applied AI, React, Next.js, and systems that ship. Personal portfolio of Diamond Ray Louden.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     siteName: "drl.bio",
   },
   twitter: {
     card: "summary",
-    title: "Diamond Ray Louden | Personal Portfolio",
-    description:
-      "Applied AI, React, Next.js, and systems that ship. Personal portfolio of Diamond Ray Louden.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
   robots: {
     index: true,

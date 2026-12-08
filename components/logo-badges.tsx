@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { HiArrowUpRight } from "react-icons/hi2";
+import { acronymTooltip } from "@/lib/acronyms";
 import { EXPERIENCE_LOGOS } from "@/lib/experience-logos";
 
 type Badge = {
@@ -20,17 +21,17 @@ const BADGES: readonly Badge[] = [
     src: EXPERIENCE_LOGOS.accenture,
     name: "Accenture",
     title: "Business Analyst",
-    date: "Jan 2022 - Jan 2025",
+    date: "Jan 2022 to Jan 2025",
     highlight:
       "Future-state retail and e-commerce work, including a Mondelez dashboard that saved about 8 hours a week.",
   },
   {
     src: EXPERIENCE_LOGOS.aws,
     name: "Amazon · Project Neo",
-    title: "NLP (Natural Language Processing) Training Contributor",
-    date: "Mar 2023 - Jul 2024",
+    title: "NLP Training Contributor",
+    date: "Mar 2023 to Jul 2024",
     highlight:
-      "1,100+ prompt pairs for an enterprise large language model (LLM).",
+      "1,000+ prompt-and-completion pairs for a 500K-prompt evaluation corpus.",
   },
   {
     src: EXPERIENCE_LOGOS.udacity,
@@ -38,79 +39,79 @@ const BADGES: readonly Badge[] = [
     title: "AWS AI Practitioner",
     date: "Mar 2026",
     highlight:
-      "Hands-on Amazon Web Services (AWS) artificial intelligence (AI) fluency.",
+      "Hands-on AWS AI fluency.",
   },
   {
     src: EXPERIENCE_LOGOS.walgreens,
     name: "Walgreens · via Accenture",
-    title: "Customer Preference Management (CPM)",
-    date: "Sep 2022 - Jan 2023",
+    title: "Customer Preference Management",
+    date: "Sep 2022 to Jan 2023",
     highlight: "Consent data on a regulated pharmacy program.",
   },
   {
     src: EXPERIENCE_LOGOS.diverse,
     name: "Diverse ICT",
     title: "Sales Engineer",
-    date: "Jan 2026 - Present",
+    date: "Jan 2026 to Present",
     highlight: "Turns identity and access risk into scoped, sellable work.",
   },
   {
     src: EXPERIENCE_LOGOS.vino,
     name: "Vino Louden Music",
     title: "Independent Client Manager",
-    date: "Jan 2025 - Present",
+    date: "Jan 2025 to Present",
     highlight: "Content, one link hub, and booking pipeline.",
     link: { href: "https://vinolouden.com/", label: "vinolouden.com" },
   },
   {
     src: EXPERIENCE_LOGOS.quincy,
     name: "Quincy Labs",
-    title: "Co-Founder · Applied AI & Web3 Innovation",
-    date: "May 2018 - Present",
-    highlight: "Agent products and go-to-market (GTM).",
+    title: "Co-Founder · Applied AI",
+    date: "May 2018 to Present",
+    highlight: "Ten Python agents behind one orchestrator in production.",
     link: { href: "https://www.quincylabs.org/", label: "quincylabs.org" },
   },
   {
     src: EXPERIENCE_LOGOS.firstbase,
     name: "Firstbase",
     title: "Business Development Specialist",
-    date: "Feb 2026 - May 2026",
+    date: "Feb 2026 to May 2026",
     highlight:
-      "Qualified IT (information technology) conversations around device lifecycle and single sign-on (SSO).",
+      "Qualified IT conversations around device lifecycle and SSO.",
   },
   {
     src: EXPERIENCE_LOGOS["sv-academy"],
     name: "SV Academy",
     title: "Sales Development Fellowship",
-    date: "Dec 2025 - May 2026",
+    date: "Dec 2025 to May 2026",
     highlight: "250+ hour selective bootcamp.",
   },
   {
     src: EXPERIENCE_LOGOS.rework,
     name: "re:WORK Training",
     title: "Business Development Representative",
-    date: "Jan 2025 - Nov 2025",
-    highlight: "Discovery calls from about 10 to 15 a month.",
+    date: "Jan 2025 to Nov 2025",
+    highlight: "About fifteen qualified discovery calls a month.",
   },
   {
     src: EXPERIENCE_LOGOS.gridplus,
     name: "GridPlus",
     title: "Phonon Developer",
-    date: "Aug 2022 - Nov 2022",
+    date: "Aug 2022 to Nov 2022",
     highlight: "Hardware-secured peer asset transfer.",
   },
   {
     src: EXPERIENCE_LOGOS.luna,
     name: "Luna Medical",
     title: "Billing Agent",
-    date: "Sep 2019 - Mar 2020",
+    date: "Sep 2019 to Mar 2020",
     highlight: "Billing accuracy end to end.",
   },
   {
     src: EXPERIENCE_LOGOS.saks,
     name: "Saks OFF 5TH",
     title: "Operations Lead",
-    date: "Mar 2016 - Jan 2019",
+    date: "Mar 2016 to Jan 2019",
     highlight:
       "Freight, replenishment, and online fulfillment that lifted local ranking.",
   },
@@ -118,9 +119,9 @@ const BADGES: readonly Badge[] = [
     src: EXPERIENCE_LOGOS["trunk-club"],
     name: "Nordstrom Trunk Club",
     title: "Operations Specialist",
-    date: "Feb 2015 - Mar 2016",
+    date: "Feb 2015 to Mar 2016",
     highlight:
-      "Digital-first fulfillment and key performance indicators (KPIs) for repeat sales.",
+      "Digital-first fulfillment and KPIs for repeat sales.",
   },
 ];
 
@@ -295,7 +296,10 @@ function BadgeCard({ badge }: { badge: Badge }) {
             <p className="swiss-label text-[10px] text-swiss-accent">
               {badge.date}
             </p>
-            <p className="swiss-heading text-sm mt-1 leading-snug">
+            <p
+              title={acronymTooltip(badge.title)}
+              className="swiss-heading text-sm mt-1 leading-snug"
+            >
               {badge.title}
             </p>
             <p className="text-xs text-swiss-text-secondary font-medium mt-0.5">
@@ -304,7 +308,10 @@ function BadgeCard({ badge }: { badge: Badge }) {
           </div>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-swiss-text-secondary leading-relaxed">
+          <p
+            title={acronymTooltip(badge.highlight)}
+            className="text-xs text-swiss-text-secondary leading-relaxed"
+          >
             {badge.highlight}
           </p>
           {badge.link ? (

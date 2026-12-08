@@ -24,8 +24,9 @@ import {
 } from "@/lib/experience-logos";
 import { usePresence } from "@/lib/hooks";
 import {
-  industryValueData,
-  industryValueTotal,
+  proofData,
+  proofIntro,
+  proofSummary,
   raciData,
   skillsByCompetency,
 } from "@/lib/product-data";
@@ -43,19 +44,17 @@ import { Chapter, type Step } from "./chapter";
 import type { Scene } from "./scene";
 import {
   EASE,
-  HEADSHOT,
+  HOME_PORTRAIT,
   ScrollCue,
   Swap,
   eyebrow,
   pad,
   strong,
+  term,
   useLiveMotion,
 } from "./ui";
 
 type ChapterComponent = { reduced: boolean };
-
-/** Drops spelled-out acronyms, e.g. "Enterprise IT (Information Technology)" to "Enterprise IT". */
-const short = (label: string) => label.replace(/\s*\([^)]*\)/g, "");
 
 const chip =
   "rounded-full border border-swiss-border px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wide";
@@ -118,7 +117,7 @@ function HomeChapter({ reduced }: ChapterComponent) {
           >
             <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-swiss-card shadow-lg">
               <Image
-                src={HEADSHOT}
+                src={HOME_PORTRAIT}
                 alt="Diamond Ray Louden"
                 fill
                 priority
@@ -144,7 +143,8 @@ function HomeChapter({ reduced }: ChapterComponent) {
     {
       body: (
         <p className="swiss-heading text-2xl text-swiss-text sm:text-4xl">
-          I turn ideas into systems that work.
+          Between the people who build the systems and the leaders who answer
+          for them.
         </p>
       ),
     },
@@ -152,9 +152,10 @@ function HomeChapter({ reduced }: ChapterComponent) {
       body: (
         <>
           <p className="text-lg">
-            {strong("17+ years")} of experience across retail, healthcare, and
-            tech, with strengths in {strong("React")}, {strong("Next.js")}, and{" "}
-            {strong("AI")} (artificial intelligence).
+            {strong("17+ years")} of work across retail, healthcare and tech.
+            Today I run {strong("discovery")}, turn{" "}
+            {strong("identity and access risk")} into scoped work, and build
+            the {strong("AI automation")} that makes the motion repeatable.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
             <Beacon rgb="255 138 61" delay={0} reduced={reduced}>
@@ -162,7 +163,7 @@ function HomeChapter({ reduced }: ChapterComponent) {
                 href="#contact"
                 className="group flex items-center gap-2 rounded-full bg-swiss-text px-6 py-3 font-medium text-swiss-bg transition-all duration-300 hover:scale-105 hover:bg-swiss-accent"
               >
-                Contact Me
+                Let&rsquo;s talk
                 <BsArrowRight className="transition-transform group-hover:translate-x-1" />
               </Link>
             </Beacon>
@@ -250,7 +251,7 @@ function ReelChapter({ reduced }: ChapterComponent) {
         <div className="relative flex min-h-[70vh] items-center justify-center px-4">
           <div className="glass-panel w-full max-w-3xl text-center">
             <p className={`${eyebrow} mb-5 text-swiss-accent`}>
-              Rooms I&rsquo;ve worked in
+              Rooms I&rsquo;ve worked and trained in
             </p>
             <div className="[&>div]:!mb-0 [&>div]:!px-0">
               <LogoBadges />
@@ -277,42 +278,41 @@ const ABOUT_STEPS: Step[] = [
   {
     body: (
       <p>
-        I&rsquo;m at my best when I&rsquo;m {strong("close to the problem,")} in
-        the room where the question is still half-formed, not three slides into
-        the readout.
+        I&rsquo;m at my best {strong("close to the problem")}, in the room where
+        the question&rsquo;s still half-formed, not three slides into the
+        readout.
       </p>
     ),
   },
   {
     body: (
       <p>
-        Right now that means {strong("applied AI")} (artificial intelligence):
-        shipping agents and automations, retrieval systems on{" "}
-        {strong("AWS Bedrock")} (Amazon Web Services), n8n workflows that
-        survive contact with reality, and the prompt-engineering rigor I picked
-        up authoring {strong("1,100+ training pairs")} for Amazon&rsquo;s
-        Project Neo. I work in {strong("Python and TypeScript")}, and I&rsquo;m
-        comfortable in the Solidity / web3 stack when the problem calls for it.
+        Right now that means {strong("applied AI", acronymTooltip("AI"))}: ten
+        Python agents behind one orchestrator in production, retrieval on{" "}
+        {term("AWS")} Bedrock, n8n workflows that survive contact with reality,
+        and the evaluation rigor I picked up authoring{" "}
+        {strong("1,000+ prompt-and-completion pairs")} for a 500K-prompt corpus
+        on Amazon&rsquo;s Project Neo. I work in{" "}
+        {strong("Python and TypeScript")}, and in Solidity when the problem
+        calls for it.
       </p>
     ),
   },
   {
     body: (
       <p>
-        The breadth on the r&eacute;sum&eacute; isn&rsquo;t padding, it&rsquo;s
-        pattern-matching across rooms. Retail floors, Accenture engagements
-        (Macy&rsquo;s taxonomy, Walgreens program design, accessibility scans),
-        enterprise NLP (natural language processing) training, and BDR (business
-        development representative) outbound. That mix is why I can sit with
-        engineers, operators, and a CISO (chief information security officer)
-        in the same week {strong("without translation tax")}.
+        The range is the point. Retail floors taught me where the metrics live.
+        Accenture put me inside Maserati, Walgreens, Macy&rsquo;s and Mondelez.
+        Sales engineering taught me to scope and price what I find. That&rsquo;s
+        why I can sit with engineers, operators and a {term("CISO")} in the same
+        week {strong("without a translation tax")}.
       </p>
     ),
   },
   {
     body: (
       <p>
-        I am also a certified audio engineer &amp;{" "}
+        I&rsquo;m also a certified audio engineer and{" "}
         <a
           href="https://www.mixcloud.com/djdiaray/"
           target="_blank"
@@ -321,7 +321,7 @@ const ABOUT_STEPS: Step[] = [
         >
           DJ
         </a>
-        , that thread stays in the margins on purpose.
+        . That thread stays in the margins on purpose.
       </p>
     ),
   },
@@ -347,188 +347,113 @@ function AboutChapter({ reduced }: ChapterComponent) {
   );
 }
 
-/* Portfolio value */
+/* Proof */
 
-const PORTFOLIO_SCENE: Partial<Scene> = {
+const PROOF_SCENE: Partial<Scene> = {
   dust: 0.35,
   globeScale: 0.75,
   dunes: 0.6,
 };
 
-const toMillions = (value: string) =>
-  parseFloat(value.replace(/[^0-9.]/g, "")) * (value.endsWith("K") ? 0.001 : 1);
-
-const VALUE_ROWS = industryValueData.map((row) => ({
-  ...row,
-  label: short(row.industry),
-  amount: toMillions(row.value),
-}));
-const VALUE_MAX = Math.max(...VALUE_ROWS.map((row) => row.amount));
-const VALUE_TOTAL_STEP = VALUE_ROWS.length + 1;
-
-const PORTFOLIO_HEADLINES = [
-  `${VALUE_ROWS.length} Industries`,
-  ...VALUE_ROWS.map((row) => row.value),
-  industryValueTotal,
+/** Intro, one slide per result, then the industries summary. */
+const PROOF_SLIDES: { figure: string; label?: string; context: string }[] = [
+  proofIntro,
+  ...proofData,
+  proofSummary,
 ];
+const PROOF_SUMMARY_STEP = PROOF_SLIDES.length - 1;
+const PROOF_GLOBE = [0.75, 0.9, 1, 1.1, 1.2, 1.3, 1.5];
 
-const PORTFOLIO_INTRO =
-  "Modeled lifetime value influenced by industry: how engagement spans sectors over time, not a claim of cash booked.";
-const PORTFOLIO_TOTAL =
-  "Total modeled portfolio value influenced across industries.";
-
-function MiniBars({ focus }: { focus: number | null }) {
+function ProofCaption({ active }: { active: number }) {
+  const slide = PROOF_SLIDES[active];
   return (
-    <ul className="mt-5 space-y-1 text-left">
-      {VALUE_ROWS.map((row, i) => {
-        const lit = focus === null || focus === i;
-        return (
-          <li
-            key={row.industry}
+    <p title={acronymTooltip(`${slide.label ?? ""} ${slide.context}`)}>
+      {slide.label ? <>{strong(`${slide.label}.`)} </> : null}
+      {slide.context}
+    </p>
+  );
+}
+
+/** The five result labels, the active one lit. No figures: they aren't on one scale. */
+function ProofList({ active }: { active: number }) {
+  const focus = active >= 1 && active <= proofData.length ? active - 1 : null;
+  const all = active === PROOF_SUMMARY_STEP;
+  return (
+    <ul className="mt-5 space-y-1 text-left text-xs sm:text-sm">
+      {proofData.map((item, i) => (
+        <li
+          key={item.label}
+          title={acronymTooltip(item.label)}
+          className={clsx(
+            "flex items-center gap-3 rounded-md px-2 py-1.5 transition-colors duration-500",
+            focus === i ? "bg-white/[0.06] text-swiss-text" : all ? "text-swiss-text" : "opacity-50",
+          )}
+        >
+          <span
+            aria-hidden
             className={clsx(
-              "rounded-md px-2 py-1.5 transition-colors duration-500",
-              focus === i && "bg-white/[0.06]",
+              "h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-500",
+              focus === i || all ? "bg-swiss-accent" : "bg-white/20",
             )}
-          >
-            <div className="mb-1 flex justify-between gap-3 text-[11px] sm:text-xs">
-              <span
-                title={acronymTooltip(row.industry)}
-                className={clsx(
-                  "transition-opacity duration-500",
-                  lit ? "text-swiss-text" : "opacity-50",
-                )}
-              >
-                {row.label}
-              </span>
-              <span
-                className={clsx(
-                  "transition-opacity duration-500",
-                  lit ? "text-swiss-text" : "opacity-50",
-                )}
-              >
-                {row.value}
-              </span>
-            </div>
-            <div className="h-1.5 rounded-full bg-white/5">
-              <motion.div
-                className="h-full rounded-full bg-swiss-accent"
-                initial={false}
-                animate={{
-                  width: `${(row.amount / VALUE_MAX) * 100}%`,
-                  opacity: lit ? 1 : 0.2,
-                }}
-                transition={{ duration: 0.5, ease: EASE }}
-              />
-            </div>
-          </li>
-        );
-      })}
+          />
+          {item.label}
+        </li>
+      ))}
     </ul>
   );
 }
 
-const valueFigure = (text: string) => (
-  <p className="mb-2 text-5xl font-semibold tracking-tight text-swiss-accent sm:text-6xl">
+const proofFigure = (text: string) => (
+  <p className="mb-2 whitespace-nowrap text-5xl font-semibold tracking-tight text-swiss-accent sm:text-6xl">
     {text}
   </p>
 );
 
-/** The one card the industries scroll through while it stays pinned. */
-function ValueCard({ active }: { active: number }) {
-  const focus =
-    active >= 1 && active <= VALUE_ROWS.length ? active - 1 : null;
-  const row = focus !== null ? VALUE_ROWS[focus] : null;
-  const caption = row ? (
-    <>
-      {strong(row.label)}, across {row.years}.
-    </>
-  ) : active === VALUE_TOTAL_STEP ? (
-    PORTFOLIO_TOTAL
-  ) : (
-    PORTFOLIO_INTRO
-  );
-
+/** The one card the results scroll through while it stays pinned. */
+function ProofCard({ active }: { active: number }) {
+  const figure = PROOF_SLIDES[active].figure;
   return (
     <div className="glass-panel swiss-body w-full max-w-xl text-center leading-relaxed text-swiss-text-secondary">
-      <Swap id={PORTFOLIO_HEADLINES[active]}>
-        {valueFigure(PORTFOLIO_HEADLINES[active])}
-      </Swap>
-      <div className="flex min-h-[3.25rem] items-center justify-center">
+      <Swap id={figure}>{proofFigure(figure)}</Swap>
+      <div className="flex h-[10.5rem] items-center justify-center sm:h-[6.5rem]">
         <Swap id={active}>
-          <p>{caption}</p>
+          <ProofCaption active={active} />
         </Swap>
       </div>
-      <MiniBars focus={focus} />
-      <div className="mt-5 flex items-center justify-center gap-1.5" aria-hidden>
-        {VALUE_ROWS.map((r, i) => (
-          <span
-            key={r.industry}
-            className={clsx(
-              "h-1 rounded-full transition-all duration-500",
-              focus === i
-                ? "w-6 bg-swiss-accent"
-                : active === VALUE_TOTAL_STEP
-                  ? "w-3 bg-swiss-accent"
-                  : "w-3 bg-white/15",
-            )}
-          />
-        ))}
-      </div>
+      <ProofList active={active} />
     </div>
   );
 }
 
-const PORTFOLIO_STEPS: Step[] = [
-  {
-    body: (
-      <>
-        {valueFigure(PORTFOLIO_HEADLINES[0])}
-        <p>{PORTFOLIO_INTRO}</p>
-      </>
-    ),
-  },
-  ...VALUE_ROWS.map((row, i) => ({
-    scene: { globeScale: 0.6 + (row.amount / VALUE_MAX) * 0.7 },
-    body: (
-      <>
-        {valueFigure(row.value)}
-        <p>
-          {strong(row.label)}, across {row.years}.
-        </p>
-        <MiniBars focus={i} />
-      </>
-    ),
-  })),
-  {
-    scene: { globeScale: 1.5 },
-    body: (
-      <>
-        {valueFigure(industryValueTotal)}
-        <p>{PORTFOLIO_TOTAL}</p>
-        <MiniBars focus={null} />
-      </>
-    ),
-  },
-];
+const PROOF_STEPS: Step[] = PROOF_SLIDES.map((slide, i) => ({
+  scene: { globeScale: PROOF_GLOBE[i] },
+  body: (
+    <>
+      {proofFigure(slide.figure)}
+      <ProofCaption active={i} />
+      <ProofList active={i} />
+    </>
+  ),
+}));
 
-function PortfolioChapter({ reduced }: ChapterComponent) {
+function ProofChapter({ reduced }: ChapterComponent) {
   return (
     <Chapter
       id="portfolio"
-      nav="Portfolio"
+      nav="Proof"
       index={2}
-      title="Portfolio Influenced"
-      scene={PORTFOLIO_SCENE}
-      steps={PORTFOLIO_STEPS}
+      title="Proof"
+      scene={PROOF_SCENE}
+      steps={PROOF_STEPS}
       reduced={reduced}
       pinnedStepVh={55}
-      pinned={(active) => <ValueCard active={active} />}
+      pinned={(active) => <ProofCard active={active} />}
       backdrop={(active) => (
         <GiantWord
-          text={PORTFOLIO_HEADLINES[active]}
+          text={PROOF_SLIDES[active].figure}
           className={clsx(
             "whitespace-nowrap text-[rgb(255_138_61/0.13)]",
-            PORTFOLIO_HEADLINES[active].length > 6 ? "text-[12vw]" : "text-[22vw]",
+            PROOF_SLIDES[active].figure.length > 6 ? "text-[12vw]" : "text-[22vw]",
           )}
         />
       )}
@@ -780,21 +705,20 @@ const SKILL_STEPS: Step[] = [
         <div className="space-y-4">
           {group.categories.map((category) => (
             <div key={category.category}>
-              <p className="swiss-label mb-2 text-swiss-accent">
-                {short(category.category)}
+              <p
+                title={acronymTooltip(category.category)}
+                className="swiss-label mb-2 text-swiss-accent"
+              >
+                {category.category}
               </p>
               <ul className="flex flex-wrap gap-1.5">
                 {category.skills.map((skill) => (
                   <li
                     key={skill.label}
+                    title={acronymTooltip(skill.label)}
                     className="rounded-md border border-swiss-border bg-swiss-card px-2.5 py-1 text-xs font-medium text-swiss-text transition-colors duration-300 hover:border-swiss-accent hover:text-swiss-accent"
                   >
                     {skill.label}
-                    {skill.expansion ? (
-                      <span className="ml-1 font-normal text-swiss-text-secondary">
-                        ({skill.expansion})
-                      </span>
-                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -867,11 +791,18 @@ function RaciChart() {
                 key={row.domain}
                 className="border-b border-swiss-border last:border-0"
               >
-                <td className="w-[18%] px-4 py-4 align-top font-medium text-swiss-text">
+                <td
+                  title={acronymTooltip(row.domain)}
+                  className="w-[18%] px-4 py-4 align-top font-medium text-swiss-text"
+                >
                   {row.domain}
                 </td>
                 {RACI_COLS.map((col) => (
-                  <td key={col.key} className="px-4 py-4 align-top leading-relaxed">
+                  <td
+                    key={col.key}
+                    title={acronymTooltip(row[col.key])}
+                    className="px-4 py-4 align-top leading-relaxed"
+                  >
                     {row[col.key]}
                   </td>
                 ))}
@@ -886,8 +817,11 @@ function RaciChart() {
             key={row.domain}
             className="rounded-xl border border-swiss-border bg-swiss-card p-4"
           >
-            <h3 className="swiss-heading mb-3 text-sm text-swiss-text">
-              {short(row.domain)}
+            <h3
+              title={acronymTooltip(row.domain)}
+              className="swiss-heading mb-3 text-sm text-swiss-text"
+            >
+              {row.domain}
             </h3>
             <dl className="space-y-2">
               {RACI_COLS.map((col) => (
@@ -895,7 +829,9 @@ function RaciChart() {
                   <dt className="swiss-label text-[10px] text-swiss-accent">
                     {col.label}
                   </dt>
-                  <dd className="text-xs">{row[col.key]}</dd>
+                  <dd title={acronymTooltip(row[col.key])} className="text-xs">
+                    {row[col.key]}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -911,9 +847,8 @@ const ENGAGE_STEPS: Step[] = [
     body: (
       <p>
         Bring me in where {strong("discovery")}, {strong("identity risk")},{" "}
-        {strong("applied AI")} (artificial intelligence), or{" "}
-        {strong("GTM (go-to-market) automation")} needs an owner, not a
-        spectator.
+        {strong("applied AI", acronymTooltip("AI"))} or{" "}
+        {strong("go-to-market automation")} needs an owner, not a spectator.
       </p>
     ),
   },
@@ -921,8 +856,11 @@ const ENGAGE_STEPS: Step[] = [
     width: "wide" as const,
     body: (
       <>
-        <h3 className="swiss-heading mb-4 text-xl text-swiss-text">
-          {short(row.domain)}
+        <h3
+          title={acronymTooltip(row.domain)}
+          className="swiss-heading mb-4 text-xl text-swiss-text"
+        >
+          {row.domain}
         </h3>
         <dl className="space-y-3">
           {RACI_COLS.map((col) => (
@@ -931,7 +869,9 @@ const ENGAGE_STEPS: Step[] = [
               className="grid gap-1 sm:grid-cols-[8.5rem_1fr] sm:gap-4"
             >
               <dt className="swiss-label text-swiss-accent">{col.label}</dt>
-              <dd className="text-sm">{row[col.key]}</dd>
+              <dd title={acronymTooltip(row[col.key])} className="text-sm">
+                {row[col.key]}
+              </dd>
             </div>
           ))}
         </dl>
@@ -945,7 +885,7 @@ const ENGAGE_STEPS: Step[] = [
       <PageCta
         eyebrow="The short read"
         title="Not A Technical Problem"
-        body="Most of what stalls inside these rows is not a technical problem. It is a decision nobody was assigned to make."
+        body="Most of what stalls inside these rows isn't a technical problem. It's a decision nobody was assigned to make."
         href="/not-technical"
         label="Read the argument"
       />
@@ -1082,7 +1022,7 @@ const ERAS: (Era & { title: string; blurb: string })[] = [
     to: 2024,
     label: "2023–24",
     title: "Training the models",
-    blurb: "1,100+ training pairs for Amazon’s Project Neo, alongside accessibility and commerce work.",
+    blurb: "1,000+ prompt-and-completion pairs for Amazon’s Project Neo, alongside accessibility and commerce work.",
   },
   {
     from: 2025,
@@ -1096,13 +1036,13 @@ const ERAS: (Era & { title: string; blurb: string })[] = [
     to: 2026,
     label: "Now",
     title: "Sales engineering",
-    blurb: "Identity and access risk turned into scoped work, with AWS AI credentials to match.",
+    blurb: "Identity and access risk turned into scoped work, $4.2M closed-won, with AWS AI credentials to match.",
   },
 ];
 
 const MONTHS = "JanFebMarAprMayJunJulAugSepOctNovDec";
 const startYear = (date: string) => Number(date.match(/\d{4}/)?.[0]);
-/** Months since year 0, for ordering "Mar 2023 - Jul 2024" style dates. */
+/** Months since year 0, for ordering "Mar 2023 to Jul 2024" style dates. */
 const startMonth = (date: string) =>
   startYear(date) * 12 + Math.max(0, MONTHS.indexOf(date.slice(0, 3)) / 3);
 
@@ -1177,7 +1117,7 @@ function RoleRow({ item }: { item: ExperienceItem }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-swiss-text">
-            {short(item.title)}
+            {item.title}
           </span>
           <span className="block truncate text-xs">
             {item.company.split(" · ")[0]} &middot; {item.date}
@@ -1197,7 +1137,10 @@ function RoleRow({ item }: { item: ExperienceItem }) {
             className="absolute inset-x-0 top-full z-30 mt-1 rounded-xl border border-swiss-border bg-swiss-card p-4 text-left shadow-xl"
           >
             <p className="swiss-label text-[10px] text-swiss-accent">{item.date}</p>
-            <p className="swiss-heading mt-1 text-sm leading-snug text-swiss-text">
+            <p
+              title={acronymTooltip(item.title)}
+              className="swiss-heading mt-1 text-sm leading-snug text-swiss-text"
+            >
               {item.title}
             </p>
             <p className="mt-0.5 text-xs font-medium">
@@ -1215,7 +1158,12 @@ function RoleRow({ item }: { item: ExperienceItem }) {
                 item.company
               )}
             </p>
-            <p className="mt-3 text-xs leading-relaxed">{item.description}</p>
+            <p
+              title={acronymTooltip(item.description)}
+              className="mt-3 text-xs leading-relaxed"
+            >
+              {item.description}
+            </p>
             {item.industries?.length ? (
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {item.industries.map((industry) => (
@@ -1300,7 +1248,7 @@ export default function Story({ reduced }: { reduced: boolean }) {
       <HomeChapter reduced={reduced} />
       <ReelChapter reduced={reduced} />
       <AboutChapter reduced={reduced} />
-      <PortfolioChapter reduced={reduced} />
+      <ProofChapter reduced={reduced} />
       <ProjectsChapter reduced={reduced} />
       <SkillsChapter reduced={reduced} />
       <EngageChapter reduced={reduced} />

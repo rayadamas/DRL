@@ -28,13 +28,13 @@ const STALL = [
 ];
 
 const WHO = [
-  "You have approved budget for AI tools, vendors, or consultants, and the return is still not on the page.",
+  "You have approved budget for AI tools, vendors, or consultants, and the return still isn't on the page.",
   "A pilot demonstrated well and never shipped, and the reason has never been written down.",
   "You own operations or revenue at a company too big for spreadsheets and too small for an internal AI team.",
-  "You run an MSP, and you are answering for a client stack you do not own.",
+  "You run an MSP, and you're answering for a client stack you don't own.",
   "You have to approve what an agent is allowed to reach, and nobody has told you what it will actually touch.",
-  "Two people doing the same job produce different quality, and your process cannot tell you why.",
-  "You are the one who defends the decision in the room, with your name on it.",
+  "Two people doing the same job produce different quality, and your process can't tell you why.",
+  "You're the one who defends the decision in the room, with your name on it.",
 ];
 
 const SURFACES = [
@@ -48,11 +48,11 @@ const SURFACES = [
   },
   {
     label: "Sales Discovery and Pipeline",
-    body: "A qualification bar that lives in one person's judgment does not survive that person leaving, and it cannot be audited or improved because nobody else can see it. I move it out of the judgment and into the system.",
+    body: "A qualification bar that lives in one person's judgment doesn't survive that person leaving, and it can't be audited or improved because nobody else can see it. I move it out of the judgment and into the system.",
   },
   {
     label: "CRM, Reporting and Process",
-    body: "The dashboard is almost never the bottleneck. The consolidation feeding it is. Better reporting on an unsettled definition does not produce a better answer, it produces a confident wrong one faster, with a chart attached.",
+    body: "The dashboard is almost never the bottleneck. The consolidation feeding it is. Better reporting on an unsettled definition doesn't produce a better answer, it produces a confident wrong one faster, with a chart attached.",
   },
 ];
 
@@ -93,11 +93,11 @@ const FAQ = [
   },
   {
     q: "What do I need to bring?",
-    a: "What was bought or proposed, and who has to defend the result. That is enough to start.",
+    a: "What was bought or proposed, and who has to defend the result. That's enough to start.",
   },
   {
     q: "Do I need an AI project?",
-    a: "No. Most of what I am describing predates AI. AI only made the cost of an unsettled definition arrive faster.",
+    a: "No. Most of what I'm describing predates AI. AI only made the cost of an unsettled definition arrive faster.",
   },
   {
     q: "Is this for my industry?",
@@ -105,7 +105,7 @@ const FAQ = [
   },
   {
     q: "What happens after?",
-    a: "You leave with the decision written down and whose it is. If the next step is work I can do, I will say so. If it is not, I will tell you that too.",
+    a: "You leave with the decision written down and whose it is. If the next step is work I can do, I'll say so. If it isn't, I'll tell you that too.",
   },
 ];
 
@@ -150,7 +150,7 @@ function meetSteps(reduced: boolean): Step[] {
     {
       body: (
         <p>
-          The hardest thing I have built was not a model. It was a{" "}
+          The hardest thing I&rsquo;ve built wasn&rsquo;t a model. It was a{" "}
           {strong(
             "specification narrow enough that a first responder could verify its output in under sixty seconds.",
           )}{" "}
@@ -163,7 +163,7 @@ function meetSteps(reduced: boolean): Step[] {
     {
       body: (
         <p>
-          That is the pattern in nearly every AI decision I am brought into. The
+          That&rsquo;s the pattern in nearly every AI decision I&rsquo;m brought into. The
           technology works.{" "}
           {strong("The decision underneath it was never made.")}
         </p>
@@ -226,7 +226,7 @@ const STALL_STEPS: Step[] = [
           business decision that no one was assigned to make.
         </p>
         <p>
-          Most teams do not need a better model. They need someone to{" "}
+          Most teams don&rsquo;t need a better model. They need someone to{" "}
           {strong("settle the definition before the process gets built.")} That
           is the whole job.
         </p>
@@ -307,8 +307,8 @@ function WhoCard({ active }: { active: number }) {
   return (
     <div className="glass-panel w-full max-w-xl swiss-body text-swiss-text-secondary">
       <p className="swiss-subheading mb-6 text-center text-lg text-swiss-text">
-        This is for you if the technology is working and the result still is
-        not.
+        This is for you if the technology is working and the result still
+        isn&rsquo;t.
       </p>
       <Swap id={active}>
         <div className="flex gap-4 text-left">
@@ -438,14 +438,14 @@ function TeardownCta() {
       </p>
       <div className="swiss-body space-y-5 text-swiss-text-secondary">
         <p>
-          Send me one initiative that stalled. I will take it apart in writing:
+          Send me one initiative that stalled. I&rsquo;ll take it apart in writing:
           what was actually being decided, who was never assigned to decide it,
           and which part of it was genuinely technical.
         </p>
         <p>
           Twenty minutes of your time. The writing is mine. You approve it
           before anything is published, with names removed, or it stays between
-          us entirely. Your call, made after you have read it.
+          us entirely. Your call, made after you&rsquo;ve read it.
         </p>
       </div>
       <CalendlyButton
@@ -497,12 +497,12 @@ const TRANSLATOR_STEPS: Step[] = [
           for them.
         </p>
         <p className="text-left">
-          I have sat on both sides of that line. Retail floors, four consulting
+          I&rsquo;ve sat on both sides of that line. Retail floors, four consulting
           engagements across automotive, retail pharmacy, technology and
           consumer goods, enterprise language-model evaluation, outbound sales,
           identity and access assessments, and my own agent systems running in
-          production. The breadth is not padding, it is pattern matching across
-          rooms. It is why I can sit with engineers, operators, and a CISO in
+          production. The breadth isn&rsquo;t padding, it&rsquo;s pattern matching across
+          rooms. It&rsquo;s why I can sit with engineers, operators, and a CISO in
           the same meeting and keep one sentence true for all three.
         </p>
       </>
@@ -659,8 +659,8 @@ function NextCta() {
         className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[rgb(255_138_61)] to-transparent"
       />
       <p className="swiss-body text-swiss-text-secondary">
-        You do not need it figured out before the call. If you had it figured
-        out, it would not have stalled.
+        You don&rsquo;t need it figured out before the call. If you had it figured
+        out, it wouldn&rsquo;t have stalled.
       </p>
       <p className="swiss-heading mt-6 text-2xl text-swiss-text sm:text-3xl">
         Stop re-scoping the tool. Settle the decision.
