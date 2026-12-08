@@ -114,12 +114,12 @@ export function AvailabilityLine({ active }: { active: boolean }) {
 
 export function RoleLabel() {
   return (
-    <div className="flex items-center justify-center gap-3">
-      <span className="h-px w-8 bg-swiss-accent" />
-      <span className="text-sm sm:text-base font-medium uppercase tracking-[0.12em] text-swiss-accent">
-        Multidisciplinary Builder
+    <div className="flex items-center justify-center gap-2 sm:gap-3">
+      <span className="h-px w-5 shrink-0 bg-swiss-accent sm:w-8" />
+      <span className="whitespace-nowrap text-xs sm:text-base font-medium uppercase tracking-[0.12em] text-swiss-accent">
+        Sales Engineering · Applied AI
       </span>
-      <span className="h-px w-8 bg-swiss-accent" />
+      <span className="h-px w-5 shrink-0 bg-swiss-accent sm:w-8" />
     </div>
   );
 }

@@ -1,27 +1,50 @@
-/** Portfolio-influenced industry value (CV: modeled lifetime value). */
-export const industryValueData = [
-  { industry: "AI (Artificial Intelligence), Data & Automation", years: "8 yrs", value: "$2.9M" },
-  { industry: "Web3 / FinTech", years: "11 yrs", value: "$2.2M" },
-  { industry: "Retail & eCommerce", years: "5 yrs", value: "$1.9M" },
-  {
-    industry: "Enterprise IT (Information Technology) / IAM (Identity and Access Management)",
-    years: "1.3 yrs",
-    value: "$1.4M",
-  },
-  { industry: "Healthcare", years: "5 yrs", value: "$1.1M" },
-  {
-    industry: "Automotive & Luxury CRM (Customer Relationship Management)",
-    years: "0.7 yr",
-    value: "$500K",
-  },
-] as const;
+export type ProofItem = { figure: string; label: string; context: string };
 
-export const industryValueTotal = "$10M";
+/** Measured results from Diamond's own deals and builds. */
+export const proofData: readonly ProofItem[] = [
+  {
+    figure: "$4.2M",
+    label: "Closed-won ACV",
+    context:
+      "Across 11 deals at Diverse ICT, from discovery through demos and proofs of concept for ServiceNow ITSM and HRSD.",
+  },
+  {
+    figure: "38%",
+    label: "Discovery to qualified",
+    context:
+      "Discovery calls that became qualified opportunities, against a team average near 25%.",
+  },
+  {
+    figure: "45 → 12 min",
+    label: "P1 time to escalate",
+    context:
+      "Reassignments per ticket fell from 2.3 to 1.2, about 1,800 misrouted escalations avoided a year.",
+  },
+  {
+    figure: "10 agents",
+    label: "In production",
+    context: "Python agents behind one orchestrator at Quincy Labs.",
+  },
+  {
+    figure: "1,000+",
+    label: "Prompt-and-completion pairs",
+    context:
+      "Authored into a 500K-prompt evaluation corpus for Amazon's Project Neo. The 1,000+ is mine, the 500K is the program's.",
+  },
+];
+
+export const proofIntro = {
+  figure: "Measured",
+  context: "Numbers from my own deals and builds, not modeled value.",
+};
+
+export const proofSummary = {
+  figure: "6 industries",
+  context: "Retail, healthcare, enterprise IT, automotive, Web3 and applied AI.",
+};
 
 export type Skill = {
   label: string;
-  /** Spelled-out acronym, rendered after the label. */
-  expansion?: string;
 };
 
 export type SkillGroup = {
@@ -32,11 +55,11 @@ export type SkillGroup = {
 /** Skills grouped by CV-aligned competency (not a flat chip cloud). */
 export const skillsByCompetency: readonly SkillGroup[] = [
   {
-    category: "LLM (Large Language Model) & Agent Systems",
+    category: "LLM & Agent Systems",
     skills: [
-      { label: "AI Agents", expansion: "Artificial Intelligence" },
-      { label: "MCPs", expansion: "Model Context Protocol servers" },
-      { label: "RAG", expansion: "Retrieval-Augmented Generation" },
+      { label: "AI Agents" },
+      { label: "MCPs" },
+      { label: "RAG" },
       { label: "Prompt Engineering" },
       { label: "Automation Workflows" },
       { label: "n8n" },
@@ -49,7 +72,7 @@ export const skillsByCompetency: readonly SkillGroup[] = [
       { label: "Python" },
       { label: "TypeScript" },
       { label: "JavaScript" },
-      { label: "SQL", expansion: "Structured Query Language" },
+      { label: "SQL" },
       { label: "Swift" },
       { label: "Solidity" },
     ],
@@ -60,11 +83,11 @@ export const skillsByCompetency: readonly SkillGroup[] = [
       { label: "Entra ID" },
       { label: "Conditional Access" },
       { label: "Intune" },
-      { label: "SSO", expansion: "Single Sign-On" },
-      { label: "SAML", expansion: "Security Assertion Markup Language" },
-      { label: "OAuth", expansion: "Open Authorization" },
-      { label: "IAM", expansion: "Identity and Access Management" },
-      { label: "PAM", expansion: "Privileged Access Management" },
+      { label: "SSO" },
+      { label: "SAML" },
+      { label: "OAuth" },
+      { label: "IAM" },
+      { label: "PAM" },
       { label: "Okta" },
       { label: "Entitlement review" },
     ],
@@ -72,37 +95,31 @@ export const skillsByCompetency: readonly SkillGroup[] = [
   {
     category: "Governance & Risk",
     skills: [
-      {
-        label: "NIST CSF",
-        expansion: "National Institute of Standards and Technology Cybersecurity Framework",
-      },
-      { label: "ISO 27001", expansion: "International Organization for Standardization" },
-      { label: "SOC 2", expansion: "System and Organization Controls" },
+      { label: "NIST CSF" },
+      { label: "ISO 27001" },
+      { label: "SOC 2" },
       { label: "Zero Trust" },
-      { label: "Responsible AI", expansion: "Artificial Intelligence" },
-      {
-        label: "HIPAA-aware architecture",
-        expansion: "Health Insurance Portability and Accountability Act",
-      },
-      { label: "WCAG", expansion: "Web Content Accessibility Guidelines" },
+      { label: "Responsible AI" },
+      { label: "HIPAA-aware architecture" },
+      { label: "WCAG" },
     ],
   },
   {
     category: "Networking & Infrastructure",
     skills: [
-      { label: "TCP/IP", expansion: "Transmission Control Protocol / Internet Protocol" },
-      { label: "DNS", expansion: "Domain Name System" },
-      { label: "DHCP", expansion: "Dynamic Host Configuration Protocol" },
-      { label: "VLANs", expansion: "Virtual Local Area Networks" },
+      { label: "TCP/IP" },
+      { label: "DNS" },
+      { label: "DHCP" },
+      { label: "VLANs" },
       { label: "Firewalls" },
       { label: "Docker" },
       { label: "Git" },
     ],
   },
   {
-    category: "APIs (Application Programming Interfaces) & Integration",
+    category: "APIs & Integration",
     skills: [
-      { label: "REST APIs", expansion: "Representational State Transfer" },
+      { label: "REST APIs" },
       { label: "Webhooks" },
       { label: "GraphQL" },
       { label: "Node.js" },
@@ -116,7 +133,7 @@ export const skillsByCompetency: readonly SkillGroup[] = [
       { label: "PostgreSQL" },
       { label: "DynamoDB" },
       { label: "Tableau" },
-      { label: "Power BI", expansion: "Business Intelligence" },
+      { label: "Power BI" },
       { label: "Model evaluation" },
       { label: "Technical Writing" },
     ],
@@ -124,10 +141,10 @@ export const skillsByCompetency: readonly SkillGroup[] = [
   {
     category: "Platforms",
     skills: [
-      { label: "AWS", expansion: "Amazon Web Services" },
+      { label: "AWS" },
       { label: "AWS Bedrock" },
       { label: "AWS Lambda" },
-      { label: "Amazon S3", expansion: "Simple Storage Service" },
+      { label: "Amazon S3" },
       { label: "API Gateway" },
       { label: "ServiceNow" },
       { label: "Salesforce" },
@@ -142,17 +159,16 @@ export const skillsByCompetency: readonly SkillGroup[] = [
       { label: "Tailwind" },
       { label: "Claude Code" },
       { label: "Cursor" },
-      { label: "HTML", expansion: "HyperText Markup Language" },
-      { label: "CSS", expansion: "Cascading Style Sheets" },
+      { label: "HTML" },
+      { label: "CSS" },
     ],
   },
   {
-    category: "Business & GTM (Go-To-Market)",
+    category: "Business & GTM",
     skills: [
       { label: "LinkedIn Sales Navigator" },
       { label: "Apollo" },
       { label: "Salesloft" },
-      { label: "Hubspot" },
       { label: "Jira" },
       { label: "Workfront" },
     ],
@@ -160,7 +176,7 @@ export const skillsByCompetency: readonly SkillGroup[] = [
   {
     category: "Delivery craft & Music",
     skills: [
-      { label: "Obsidian PKM", expansion: "Personal Knowledge Management" },
+      { label: "Obsidian PKM" },
       { label: "Notion" },
       { label: "Figma" },
       { label: "Audio Engineering" },
@@ -181,31 +197,31 @@ export type RaciRow = {
   i: string;
 };
 
-/** How Diamond engages - practice domains × RACI. */
+/** How Diamond engages: practice domains × RACI. */
 export const raciData: readonly RaciRow[] = [
   {
     domain: "Pre-sales / Sales engineering",
     r: "Owns discovery & scoped requirements",
     a: "Owns technical recommendation quality",
-    c: "SE (sales engineering) / client IT (information technology) stakeholders",
+    c: "SE / client IT stakeholders",
     i: "Account leadership",
   },
   {
     domain: "Identity & Access governance",
-    r: "Surfaces access sprawl, SoD (separation of duties) conflicts, and CA (Conditional Access) policy drift",
+    r: "Surfaces access sprawl, SoD conflicts, and CA policy drift",
     a: "Owns findings to remediation framing",
-    c: "Client IAM (identity and access management) / security",
+    c: "Client IAM / security",
     i: "Audit / compliance owners",
   },
   {
-    domain: "Applied AI (Artificial Intelligence) / Agents",
-    r: "Builds agent / RAG (retrieval-augmented generation) / evaluation systems",
+    domain: "Applied AI / Agents",
+    r: "Builds agent / RAG / evaluation systems",
     a: "Owns production reliability bar",
     c: "Co-founders / build partners",
     i: "Investors / leadership",
   },
   {
-    domain: "GTM (Go-To-Market) Automation",
+    domain: "GTM Automation",
     r: "Owns outreach orchestrator & routing",
     a: "Owns send integrity / logging",
     c: "Marketing / ops partners",
@@ -214,9 +230,9 @@ export const raciData: readonly RaciRow[] = [
 ] as const;
 
 export const contactTopics = [
-  "Pre-sales / sales engineering conversation",
-  "Identity & access / security discovery",
-  "Applied AI (artificial intelligence) / agents / RAG (retrieval-augmented generation)",
+  "Pre-sales or sales engineering",
+  "Identity and access discovery",
+  "Applied AI, agents or RAG",
   "Partnership or collaboration",
   "Something else",
 ] as const;

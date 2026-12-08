@@ -3,12 +3,23 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import { HiChevronDown } from "react-icons/hi2";
+import { acronymTooltip } from "@/lib/acronyms";
 
 export const HEADSHOT = "/Corporate headshot with cinematic amber gradient.png";
+export const HOME_PORTRAIT = "/Upward Gaze Amid Copper Sparkles.png";
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
-export const strong = (text: React.ReactNode) => (
-  <span className="font-medium text-swiss-text">{text}</span>
+export const strong = (text: React.ReactNode, title?: string) => (
+  <span title={title} className="font-medium text-swiss-text">
+    {text}
+  </span>
+);
+
+/** An acronym or term whose expansion shows as a hover tooltip. */
+export const term = (text: string) => (
+  <span title={acronymTooltip(text)} className="cursor-help">
+    {text}
+  </span>
 );
 
 export const pad = (n: number) => String(n).padStart(2, "0");
