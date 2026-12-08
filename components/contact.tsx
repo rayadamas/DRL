@@ -60,7 +60,7 @@ export default function Contact() {
     >
       <CalendlyAssets />
 
-      <SectionHeading index={7}>Contact</SectionHeading>
+      <SectionHeading index={8}>Contact</SectionHeading>
 
       <p className="glass-panel text-center text-swiss-text-secondary mb-8 swiss-body text-sm">
         Pick a topic and book 30 minutes, or email{" "}

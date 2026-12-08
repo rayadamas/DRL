@@ -5,6 +5,12 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
 import { HiSpeakerWave, HiSpeakerXMark } from "react-icons/hi2";
+import {
+  claimAudio,
+  getAudioOwner,
+  releaseAudio,
+  subscribeAudio,
+} from "@/lib/audio-focus";
 import { projectsData, type ProjectData } from "@/lib/data";
 import { skillsByCompetency } from "@/lib/product-data";
 
@@ -74,7 +80,20 @@ export function ReelStage({
 
   useEffect(() => {
     if (ref.current) ref.current.muted = muted;
+    if (muted) releaseAudio("reel");
+    else claimAudio("reel");
   }, [muted]);
+
+  // A mix starting mutes the reel; unmuting the reel (above) pauses the mix.
+  useEffect(() => {
+    const unsubscribe = subscribeAudio(() => {
+      if (getAudioOwner() === "mix") setMuted(true);
+    });
+    return () => {
+      unsubscribe();
+      releaseAudio("reel");
+    };
+  }, []);
 
   return (
     <div className="flex w-full flex-col items-center gap-4">
