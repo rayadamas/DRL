@@ -2,9 +2,10 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { HiSpeakerWave, HiSpeakerXMark } from "react-icons/hi2";
+import { AUDIO_DOCK_ID, useAudioOwner } from "@/lib/audio-focus";
 import { useScrollNight } from "@/lib/hooks";
 
-const STORAGE_KEY = "drl-ambient-sound";
+const LEGACY_STORAGE_KEY = "drl-ambient-sound";
 const FADE_SECONDS = 2;
 const MASTER_LEVEL = 0.22;
 
@@ -78,6 +79,8 @@ export default function AmbientSound() {
   const wantOn = useRef(false);
   const engine = useRef<Engine | null>(null);
   const night = useScrollNight();
+  const yielding = useAudioOwner() === "mix";
+  const yieldingRef = useRef(yielding);
 
   const fadeTo = useCallback((level: number) => {
     const current = engine.current;
@@ -91,8 +94,15 @@ export default function AmbientSound() {
   const start = useCallback(async () => {
     if (!engine.current) engine.current = createEngine();
     await engine.current.ctx.resume();
-    if (wantOn.current) fadeTo(MASTER_LEVEL);
+    if (wantOn.current && !yieldingRef.current) fadeTo(MASTER_LEVEL);
   }, [fadeTo]);
+
+  // A playing mix takes over: the wind fades out and comes back when it stops.
+  useEffect(() => {
+    yieldingRef.current = yielding;
+    if (!wantOn.current || !engine.current) return;
+    fadeTo(yielding ? 0 : MASTER_LEVEL);
+  }, [yielding, fadeTo]);
 
   const stop = useCallback(() => {
     const current = engine.current;
@@ -103,19 +113,10 @@ export default function AmbientSound() {
     }, FADE_SECONDS * 1000 + 100);
   }, [fadeTo]);
 
-  // Browsers only allow audio after a gesture, so a saved "on" waits for the first interaction.
+  // Every visit starts muted, so drop any choice a returning browser still has saved.
   useEffect(() => {
-    if (window.localStorage.getItem(STORAGE_KEY) !== "on") return;
-    wantOn.current = true;
-    setOn(true);
-    const resume = () => void start();
-    window.addEventListener("pointerdown", resume, { once: true });
-    window.addEventListener("keydown", resume, { once: true });
-    return () => {
-      window.removeEventListener("pointerdown", resume);
-      window.removeEventListener("keydown", resume);
-    };
-  }, [start]);
+    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+  }, []);
 
   useEffect(() => {
     if (!on) return;
@@ -143,30 +144,40 @@ export default function AmbientSound() {
     const next = !on;
     wantOn.current = next;
     setOn(next);
-    window.localStorage.setItem(STORAGE_KEY, next ? "on" : "off");
     if (next) void start();
     else stop();
   };
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-pressed={on}
-      aria-label={on ? "Turn ambient sound off" : "Turn ambient sound on"}
-      title={on ? "Ambient sound on" : "Ambient sound off"}
-      className={`fixed bottom-4 left-4 z-[998] flex h-11 items-center gap-2 rounded-full border px-4 text-xs font-medium backdrop-blur-md transition-colors sm:bottom-6 sm:left-6 ${
-        on
-          ? "border-swiss-accent/60 bg-swiss-bg/70 text-swiss-accent"
-          : "border-swiss-border/60 bg-swiss-bg/60 text-swiss-text-secondary hover:text-swiss-text"
-      }`}
-    >
-      {on ? (
-        <HiSpeakerWave className="h-4 w-4" aria-hidden />
-      ) : (
-        <HiSpeakerXMark className="h-4 w-4" aria-hidden />
-      )}
-      <span className="hidden sm:inline">{on ? "Desert wind" : "Sound"}</span>
-    </button>
+    <div className="fixed bottom-4 left-4 z-[998] flex items-center gap-2 sm:bottom-6 sm:left-6">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={on}
+        aria-label={on ? "Turn ambient sound off" : "Turn ambient sound on"}
+        title={
+          on
+            ? yielding
+              ? "Ambient sound paused while a mix plays"
+              : "Ambient sound on"
+            : "Ambient sound off"
+        }
+        className={`flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-medium backdrop-blur-md transition-colors ${
+          on
+            ? "border-swiss-accent/60 bg-swiss-bg/70 text-swiss-accent"
+            : "border-swiss-border/60 bg-swiss-bg/60 text-swiss-text-secondary hover:text-swiss-text"
+        }`}
+      >
+        {on ? (
+          <HiSpeakerWave className="h-4 w-4" aria-hidden />
+        ) : (
+          <HiSpeakerXMark className="h-4 w-4" aria-hidden />
+        )}
+        <span className="hidden sm:inline">
+          {on ? (yielding ? "Wind paused" : "Desert wind") : "Sound"}
+        </span>
+      </button>
+      <div id={AUDIO_DOCK_ID} className="min-w-0" />
+    </div>
   );
 }
