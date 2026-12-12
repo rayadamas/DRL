@@ -174,7 +174,7 @@ const HERO_SCENE: Partial<Scene> = { dust: 0.55, globeScale: 1.1, dunes: 1 };
 
 function TrustHero({ reduced }: ChapterComponent) {
   return (
-    <div className="flex flex-col items-center pt-20 sm:pt-16">
+    <div className="flex flex-col items-center pt-20 sm:pt-32 md:pt-24">
       <div className="relative mb-6 h-24 w-24 overflow-hidden rounded-full border border-swiss-border shadow-lg sm:h-28 sm:w-28">
         <Image
           src={HEADSHOT}

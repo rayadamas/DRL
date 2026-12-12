@@ -944,6 +944,18 @@ const ENGAGE_STEPS: Step[] = [
       />
     ),
   },
+  {
+    bare: true,
+    body: (
+      <PageCta
+        eyebrow="Work with me"
+        title="Services"
+        body="Websites, project management, Obsidian systems, and job searches run like pipelines, plus DJ sets, playlists, and wellness accountability. Every engagement is confidential."
+        href="/services"
+        label="See the services"
+      />
+    ),
+  },
 ];
 
 function PageCta({

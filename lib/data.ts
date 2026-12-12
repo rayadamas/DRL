@@ -25,6 +25,7 @@ export const links = [
   { name: "Skills", hash: "#skills" },
   { name: "Engage", hash: "#engage" },
   { name: "Experience", hash: "#experience" },
+  { name: "Services", hash: "/services" },
   { name: "Contact", hash: "#contact" },
 ] as const;
 
